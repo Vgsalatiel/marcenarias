@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Configurador 3D | Jeferson Marcenaria</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="3d.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body class="page-3d">
+
+  <!-- NAVBAR -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="nav-container">
+      <div class="nav-logo">
+        <a href="index.html" style="display:flex;align-items:center;gap:10px;color:inherit;">
+          <i class="fas fa-tree"></i>
+          <span>Jeferson Marcenaria</span>
+        </a>
+      </div>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Início</a></li>
+        <li><a href="index.html#servicos">Serviços</a></li>
+        <li><a href="index.html#portfolio">Portfólio</a></li>
+        <li><a href="index.html#contato" class="btn-nav">Orçamento</a></li>
+      </ul>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- HERO COMPACT -->
+  <div class="hero-compact">
+    <div class="hero-compact-content">
+      <p class="section-tag">Configurador Interativo</p>
+      <h1>Visualize seu <span>móvel em 3D</span></h1>
+      <p>Configure as dimensões e características do seu futuro móvel e veja o resultado em tempo real.</p>
+    </div>
+  </div>
+
+  <!-- APP PRINCIPAL -->
+  <main class="configurador-app">
+
+    <!-- PAINEL ESQUERDO: configurações -->
+    <aside class="config-painel" id="configPainel">
+
+      <!-- PASSO 1: escolha o tipo -->
+      <div class="config-step" id="step1">
+        <h2><span class="step-num">1</span> Tipo de Móvel</h2>
+        <div class="tipo-grid">
+          <button class="tipo-btn" data-tipo="guarda-roupa">
+            <i class="fas fa-door-closed"></i>
+            <span>Guarda-Roupa</span>
+          </button>
+          <button class="tipo-btn" data-tipo="armario">
+            <i class="fas fa-box-open"></i>
+            <span>Armário</span>
+          </button>
+          <button class="tipo-btn" data-tipo="estante">
+            <i class="fas fa-align-justify"></i>
+            <span>Estante</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- PASSO 2: opções específicas (dinâmico) -->
+      <div class="config-step oculto" id="step2">
+        <h2><span class="step-num">2</span> Características</h2>
+        <div id="opcoesEspecificas"></div>
+      </div>
+
+      <!-- PASSO 3: dimensões -->
+      <div class="config-step oculto" id="step3">
+        <h2><span class="step-num">3</span> Dimensões (cm)</h2>
+        <div class="dim-grid">
+          <div class="dim-field">
+            <label for="dimLargura"><i class="fas fa-arrows-left-right"></i> Largura</label>
+            <div class="dim-input-wrap">
+              <input type="number" id="dimLargura" value="200" min="40" max="600" />
+              <span>cm</span>
+            </div>
+            <input type="range" id="slLargura" min="40" max="600" value="200" class="slider-dim" />
+          </div>
+          <div class="dim-field">
+            <label for="dimAltura"><i class="fas fa-arrows-up-down"></i> Altura</label>
+            <div class="dim-input-wrap">
+              <input type="number" id="dimAltura" value="220" min="40" max="350" />
+              <span>cm</span>
+            </div>
+            <input type="range" id="slAltura" min="40" max="350" value="220" class="slider-dim" />
+          </div>
+          <div class="dim-field">
+            <label for="dimProfundidade"><i class="fas fa-cube"></i> Profundidade</label>
+            <div class="dim-input-wrap">
+              <input type="number" id="dimProfundidade" value="60" min="20" max="120" />
+              <span>cm</span>
+            </div>
+            <input type="range" id="slProfundidade" min="20" max="120" value="60" class="slider-dim" />
+          </div>
+        </div>
+      </div>
+
+      <!-- PASSO 4: material / cor -->
+      <div class="config-step oculto" id="step4">
+        <h2><span class="step-num">4</span> Material</h2>
+        <div class="material-grid" id="materialGrid">
+          <button class="mat-btn ativo" data-cor="#c8a46e" data-nome="Carvalho Claro">
+            <span class="mat-cor" style="background:#c8a46e;"></span>Carvalho Claro
+          </button>
+          <button class="mat-btn" data-cor="#7b4f2e" data-nome="Nogueira">
+            <span class="mat-cor" style="background:#7b4f2e;"></span>Nogueira
+          </button>
+          <button class="mat-btn" data-cor="#3d2b1f" data-nome="Wengué">
+            <span class="mat-cor" style="background:#3d2b1f;"></span>Wengué
+          </button>
+          <button class="mat-btn" data-cor="#f0ece6" data-nome="Off-White">
+            <span class="mat-cor" style="background:#f0ece6;border:1px solid #ccc;"></span>Off-White
+          </button>
+          <button class="mat-btn" data-cor="#e8e0d4" data-nome="Cinza Cimento">
+            <span class="mat-cor" style="background:#e8e0d4;border:1px solid #ccc;"></span>Cinza Cimento
+          </button>
+          <button class="mat-btn" data-cor="#2a3a2a" data-nome="Verde Militar">
+            <span class="mat-cor" style="background:#2a3a2a;"></span>Verde Militar
+          </button>
+        </div>
+      </div>
+
+      <!-- BOTÃO GERAR -->
+      <button class="btn-gerar oculto" id="btnGerar">
+        <i class="fas fa-rotate-3d"></i> Gerar Visualização 3D
+      </button>
+
+      <!-- CARD RESUMO -->
+      <div class="resumo-card oculto" id="resumoCard">
+        <h3><i class="fas fa-list-check"></i> Resumo do Projeto</h3>
+        <ul id="resumoLista"></ul>
+        <a href="index.html#contato" class="btn-primary btn-full" style="text-align:center;display:block;margin-top:16px;">
+          <i class="fas fa-paper-plane"></i> Solicitar Orçamento
+        </a>
+      </div>
+
+    </aside>
+
+    <!-- PAINEL DIREITO: viewer 3D -->
+    <div class="viewer-painel">
+      <div class="viewer-toolbar">
+        <button class="tool-btn" id="btnReset" title="Resetar câmera"><i class="fas fa-arrows-to-dot"></i></button>
+        <button class="tool-btn" id="btnToggleWire" title="Wireframe"><i class="fas fa-border-all"></i></button>
+        <button class="tool-btn" id="btnAbrirPorta" title="Abrir/fechar portas"><i class="fas fa-door-open"></i></button>
+        <span class="tool-hint"><i class="fas fa-mouse"></i> Arraste para girar · Scroll para zoom</span>
+      </div>
+      <canvas id="canvas3d"></canvas>
+      <div class="viewer-placeholder" id="viewerPlaceholder">
+        <div class="placeholder-icon">
+          <i class="fas fa-cube"></i>
+        </div>
+        <p>Configure o móvel ao lado<br />e clique em <strong>Gerar Visualização 3D</strong></p>
+      </div>
+      <div class="viewer-legenda" id="viewerLegenda" style="display:none;">
+        <span><i class="fas fa-info-circle"></i> <span id="legendaTipo"></span></span>
+        <span id="legendaDim"></span>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- WHATSAPP FLOAT -->
+  <a href="https://wa.me/5511999999999" class="whatsapp-float" target="_blank" aria-label="WhatsApp">
+    <i class="fab fa-whatsapp"></i>
+  </a>
+
+  <!-- Three.js r128 (última versão com examples/js global) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="3d.js"></script>
+</body>
+</html>
