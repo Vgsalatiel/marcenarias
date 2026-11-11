@@ -139,3 +139,42 @@ export function resolveRoom(config: FurnitureConfig): RoomType {
   if (config.tipo === 'armario') return config.armarioCozinha ? 'cozinha' : 'sala';
   return 'sala';
 }
+
+/** Espessura padrão das placas (cm) — compartilhada entre a UI e a engine 3D. */
+export const ESPESSURA_PLACA = 2.4;
+
+/** Largura mínima de uma porta de abrir (cm). Abaixo disso a peça deixa de ser realista (e a geometria degenera). */
+export const LARGURA_MIN_PORTA = 25;
+
+/** Opções de nº de portas de abrir para cada tipo de móvel (estante usa sempre 2). */
+const OPCOES_PORTAS: Record<'guarda-roupa' | 'armario', number[]> = {
+  'guarda-roupa': [2, 3, 4, 5, 6],
+  armario: [1, 2, 3, 4],
+};
+
+/**
+ * Quantidades de porta que cabem na largura escolhida. Sempre devolve ao menos a menor
+ * opção do tipo, mesmo que o móvel seja estreito demais para ela.
+ */
+export function opcoesPortas(tipo: 'guarda-roupa' | 'armario', largura: number): number[] {
+  const opcoes = OPCOES_PORTAS[tipo];
+  const vaoInterno = largura - ESPESSURA_PLACA * 2;
+  const cabem = opcoes.filter((n) => vaoInterno / n >= LARGURA_MIN_PORTA);
+  return cabem.length > 0 ? cabem : [opcoes[0]];
+}
+
+/** Ajusta campos dependentes (ex.: nº de portas × largura) para a configuração continuar coerente. */
+export function normalizarConfig(config: FurnitureConfig): FurnitureConfig {
+  if (config.tipo === 'guarda-roupa' && config.tipoPortaGuarda === 'deslizar') {
+    // Portas deslizantes correm em 2 trilhos (frente/trás) — só existem em pares
+    return config.portas === 2 ? config : { ...config, portas: 2 };
+  }
+  if (config.tipo === 'guarda-roupa' || config.tipo === 'armario') {
+    const permitidas = opcoesPortas(config.tipo, config.largura);
+    if (!permitidas.includes(config.portas)) {
+      const maiorQueCabe = permitidas.filter((n) => n <= config.portas).pop() ?? permitidas[0];
+      return { ...config, portas: maiorQueCabe };
+    }
+  }
+  return config;
+}

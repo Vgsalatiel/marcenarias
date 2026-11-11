@@ -14,8 +14,8 @@ O site tem duas páginas:
 ## Tecnologias
 
 - [React 18](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)
-- [Vite](https://vitejs.dev/) — build tool e dev server
-- [React Router](https://reactrouter.com/) — roteamento entre Home e Configurador
+- [Vite 6](https://vitejs.dev/) — build tool e dev server
+- [React Router 7](https://reactrouter.com/) — roteamento entre Home e Configurador
 - [Three.js](https://threejs.org/) — renderização 3D do configurador
 - CSS puro (sem framework de UI), organizado em `global.css` e `configurator.css`
 
@@ -30,7 +30,8 @@ O site tem duas páginas:
 - Configurador 3D:
   - Construção procedural do móvel (paredes, divisórias, gavetas, portas, prateleiras) de acordo com o tipo e as opções escolhidas
   - Portas de abrir (com dobradiça alternada) ou deslizantes, com animação
-  - Troca de material/cor em tempo real
+  - Depois de gerado, o modelo se atualiza automaticamente a cada alteração (dimensões, portas, cor…)
+  - Nº de portas limitado pela largura do móvel (mínimo de 25 cm por porta)
   - Reset de câmera, modo wireframe e abertura/fechamento de portas
   - Resumo do projeto configurado, com link direto para o formulário de orçamento
 
@@ -65,8 +66,24 @@ Outros scripts:
 ```bash
 npm run build     # type-check + build de produção em dist/
 npm run preview   # serve o build de produção localmente
-npm run lint       # lint com ESLint
+npm run lint      # lint com ESLint (config em .eslintrc.cjs)
 ```
+
+## Deploy
+
+O build (`dist/`) é um site estático, mas usa rotas no navegador (`/3d`). O servidor precisa
+devolver o `index.html` para qualquer rota que não seja um arquivo — senão abrir `/3d`
+diretamente (ou dar F5 nele) retorna 404. Exemplos:
+
+- **Netlify:** arquivo `public/_redirects` com `/* /index.html 200`
+- **Vercel:** `vercel.json` com `{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }`
+- **Nginx:** `try_files $uri /index.html;`
+
+## Configurações de conteúdo
+
+- **WhatsApp:** `src/data/whatsapp.ts`
+- **Redes sociais:** `src/data/social.ts` — os ícones do rodapé só aparecem quando a URL é preenchida.
+- **Formulário de contato:** ainda **não envia** a mensagem (o envio é simulado em `src/components/home/Contato.tsx`). Falta definir o e-mail/serviço de destino.
 
 ## Notas sobre a migração (HTML/JS → React/TS)
 

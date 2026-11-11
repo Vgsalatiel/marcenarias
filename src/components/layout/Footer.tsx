@@ -1,3 +1,4 @@
+import { SOCIAL_LINKS } from '../../data/social';
 import { whatsappLink } from '../../data/whatsapp';
 
 export function Footer() {
@@ -11,9 +12,14 @@ export function Footer() {
           </div>
           <p>Transformando madeira em arte e funcionalidade há mais de 15 anos.</p>
           <div className="social-links">
-            <a href="#" aria-label="Instagram"><i className="fab fa-instagram" /></a>
-            <a href="#" aria-label="Facebook"><i className="fab fa-facebook" /></a>
-            <a href={whatsappLink()} aria-label="WhatsApp"><i className="fab fa-whatsapp" /></a>
+            {SOCIAL_LINKS.filter((s) => s.url).map((s) => (
+              <a key={s.label} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label}>
+                <i className={`fab ${s.icon}`} />
+              </a>
+            ))}
+            <a href={whatsappLink()} target="_blank" rel="noreferrer" aria-label="WhatsApp">
+              <i className="fab fa-whatsapp" />
+            </a>
           </div>
         </div>
 

@@ -33,9 +33,12 @@ export function Depoimentos() {
 
         <div className="slider-dots">
           {depoimentos.map((d, i) => (
-            <span
+            <button
+              type="button"
               key={d.autor}
               className={`dot ${i === current ? 'ativo' : ''}`}
+              aria-label={`Ver depoimento de ${d.autor}`}
+              aria-current={i === current}
               onClick={() => goTo(i)}
             />
           ))}

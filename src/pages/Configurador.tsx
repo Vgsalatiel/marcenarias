@@ -7,6 +7,8 @@ import {
   CONFIG_INICIAL,
   DIM_LIMITS,
   MATERIAL_TIPOS,
+  normalizarConfig,
+  opcoesPortas,
   PALETAS,
   resolveRoom,
   ROOM_LABEL,
@@ -52,25 +54,45 @@ export function Configurador() {
   const [gerado, setGerado] = useState(false);
   const [wireframe, setWireframe] = useState(false);
   const [portasAbertas, setPortasAbertas] = useState(false);
+  /** Última configuração enviada à engine — evita reconstruir a cena sem necessidade. */
+  const configRenderizadaRef = useRef<FurnitureConfig | null>(null);
 
   useEffect(() => {
     if (!canvasRef.current) return;
     const engine = new FurnitureEngine();
     engine.mount(canvasRef.current);
     engineRef.current = engine;
-    return () => engine.dispose();
+    return () => {
+      engine.dispose();
+      engineRef.current = null;
+      configRenderizadaRef.current = null;
+    };
   }, []);
 
+  // Depois da primeira geração, qualquer mudança na configuração atualiza o 3D na hora,
+  // mantendo o modelo sempre igual ao resumo e à mensagem de orçamento.
+  useEffect(() => {
+    if (!gerado || !engineRef.current || configRenderizadaRef.current === config) return;
+    engineRef.current.build(config, { manterCamera: true });
+    configRenderizadaRef.current = config;
+    setPortasAbertas(false);
+  }, [config, gerado]);
+
+  /** Toda alteração passa por normalizarConfig para manter campos dependentes coerentes. */
+  const mudar = (fn: (prev: FurnitureConfig) => FurnitureConfig) => {
+    setConfig((prev) => normalizarConfig(fn(prev)));
+  };
+
   const update = <K extends keyof FurnitureConfig>(key: K, value: FurnitureConfig[K]) => {
-    setConfig((prev) => ({ ...prev, [key]: value }));
+    mudar((prev) => ({ ...prev, [key]: value }));
   };
 
   const selecionarTipo = (tipo: TipoMovel) => {
-    setConfig((prev) => ({ ...prev, tipo }));
+    mudar((prev) => ({ ...prev, tipo }));
   };
 
   const selecionarPaleta = (paleta: Paleta) => {
-    setConfig((prev) => ({
+    mudar((prev) => ({
       ...prev,
       paletaId: paleta.id,
       corHex: paleta.cores[0].cor,
@@ -81,9 +103,10 @@ export function Configurador() {
   const paletaAtual = PALETAS.find((p) => p.id === config.paletaId) ?? PALETAS[0];
 
   const gerar = () => {
-    engineRef.current?.build(config);
+    if (!engineRef.current) return;
+    engineRef.current.build(config);
+    configRenderizadaRef.current = config;
     setGerado(true);
-    setWireframe(false);
     setPortasAbertas(false);
   };
 
@@ -143,21 +166,13 @@ export function Configurador() {
                       { value: 'abrir', label: 'Portas de Abrir' },
                       { value: 'deslizar', label: 'Portas Deslizantes' },
                     ]}
-                    onChange={(v) => {
-                      const tipoPortaGuarda = v as FurnitureConfig['tipoPortaGuarda'];
-                      setConfig((prev) => ({
-                        ...prev,
-                        tipoPortaGuarda,
-                        // Portas deslizantes correm em 2 trilhos (frente/trás) — só existem em pares
-                        portas: tipoPortaGuarda === 'deslizar' ? 2 : prev.portas,
-                      }));
-                    }}
+                    onChange={(v) => update('tipoPortaGuarda', v as FurnitureConfig['tipoPortaGuarda'])}
                   />
                   {config.tipoPortaGuarda === 'abrir' && (
                     <SelectField
                       label="Número de Portas"
                       value={config.portas}
-                      options={[2, 3, 4, 5, 6]}
+                      options={opcoesPortas('guarda-roupa', config.largura)}
                       onChange={(v) => update('portas', Number(v))}
                     />
                   )}
@@ -175,7 +190,7 @@ export function Configurador() {
                   <SelectField
                     label="Número de Portas"
                     value={config.portas}
-                    options={[1, 2, 3, 4]}
+                    options={opcoesPortas('armario', config.largura)}
                     onChange={(v) => update('portas', Number(v))}
                   />
                   <ToggleField
@@ -282,7 +297,7 @@ export function Configurador() {
                 <button
                   key={c.nome}
                   className={`mat-btn ${config.corHex === c.cor ? 'ativo' : ''}`}
-                  onClick={() => setConfig((prev) => ({ ...prev, corHex: c.cor, corNome: c.nome }))}
+                  onClick={() => mudar((prev) => ({ ...prev, corHex: c.cor, corNome: c.nome }))}
                 >
                   <span className="mat-cor" style={{ background: c.cor, border: corClara(c.cor) ? '1px solid #ccc' : undefined }} />
                   {c.nome}
@@ -292,7 +307,7 @@ export function Configurador() {
           </div>
 
           <button className={`btn-gerar ${config.tipo ? '' : 'oculto'}`} onClick={gerar}>
-            <i className="fas fa-rotate" /> Gerar Visualização 3D
+            <i className="fas fa-rotate" /> {gerado ? 'Recentralizar Visualização' : 'Gerar Visualização 3D'}
           </button>
 
           <div className={`resumo-card ${gerado ? '' : 'oculto'}`}>
@@ -302,18 +317,15 @@ export function Configurador() {
                 <li key={k}><span>{k}</span><strong>{v}</strong></li>
               ))}
             </ul>
-            <button
-              type="button"
-              onClick={() => {
-                // A URL só é montada aqui, no clique — número e mensagem não ficam expostos
-                // como href estático no HTML.
-                window.open(whatsappLink(buildOrcamentoMessage(resumo)), '_blank', 'noopener,noreferrer');
-              }}
+            <a
+              href={whatsappLink(buildOrcamentoMessage(resumo))}
+              target="_blank"
+              rel="noreferrer"
               className="btn-primary btn-full"
               style={{ textAlign: 'center', display: 'block', marginTop: 16 }}
             >
               <i className="fab fa-whatsapp" /> Solicitar Orçamento
-            </button>
+            </a>
           </div>
         </aside>
 
@@ -441,16 +453,32 @@ function DimField({
 }) {
   const clamp = (v: number) => Math.min(max, Math.max(min, v));
 
+  // O campo numérico guarda o texto digitado como rascunho e só aplica (com clamp) ao sair do
+  // campo ou apertar Enter — senão digitar "150" viraria 40 → 405 → 600 a cada tecla.
+  const [rascunho, setRascunho] = useState<string | null>(null);
+
+  const confirmar = () => {
+    if (rascunho === null) return;
+    const n = Number(rascunho.replace(',', '.'));
+    if (rascunho.trim() !== '' && Number.isFinite(n)) onChange(clamp(Math.round(n)));
+    setRascunho(null);
+  };
+
   return (
     <div className="dim-field">
       <label><i className={`fas ${icon}`} /> {label}</label>
       <div className="dim-input-wrap">
         <input
           type="number"
-          value={value}
+          value={rascunho ?? value}
           min={min}
           max={max}
-          onChange={(e) => onChange(clamp(Number(e.target.value)))}
+          onChange={(e) => setRascunho(e.target.value)}
+          onBlur={confirmar}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') confirmar();
+            if (e.key === 'Escape') setRascunho(null);
+          }}
         />
         <span>cm</span>
       </div>

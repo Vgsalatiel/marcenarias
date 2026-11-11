@@ -1,8 +1,12 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { resolveRoom, type FurnitureConfig, type RoomType } from '../types/furniture';
+import { ESPESSURA_PLACA, resolveRoom, type FurnitureConfig, type RoomType } from '../types/furniture';
 
-const E = 2.4; // espessura padrão das placas (cm)
+const E = ESPESSURA_PLACA; // espessura padrão das placas (cm)
+
+/** Menor medida aceita para qualquer lado de uma peça — evita geometria com tamanho zero/negativo. */
+const MIN_LADO = 0.5;
+const lado = (v: number) => Math.max(MIN_LADO, v);
 
 const ANIM_FRAMES = 40; // nº de frames para completar a animação de abrir/fechar, ~0.65s a 60fps
 
@@ -47,6 +51,19 @@ function boxMat(cor: string): THREE.MeshPhongMaterial {
 
 function knobMat(): THREE.MeshPhongMaterial {
   return new THREE.MeshPhongMaterial({ color: 0xb8860b, shininess: 120 });
+}
+
+/** Libera da GPU as geometrias e materiais de um grupo (materiais compartilhados são liberados uma vez só). */
+function disposeObject(root: THREE.Object3D) {
+  const materiais = new Set<THREE.Material>();
+  root.traverse((obj) => {
+    if (obj instanceof THREE.Mesh || obj instanceof THREE.LineSegments) {
+      obj.geometry.dispose();
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      mats.forEach((m: THREE.Material) => materiais.add(m));
+    }
+  });
+  materiais.forEach((m) => m.dispose());
 }
 
 function makeMesh(
@@ -97,7 +114,8 @@ export class FurnitureEngine {
     this.camera.position.set(100, 120, 350);
 
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, precision: 'highp' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 3));
+    // Acima de 2× o ganho visual é imperceptível e o custo em celulares é alto.
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.setSize(canvas.clientWidth, canvas.clientHeight);
@@ -115,7 +133,7 @@ export class FurnitureEngine {
     const dirLight = new THREE.DirectionalLight(0xfff5e6, 1.2);
     dirLight.position.set(150, 250, 200);
     dirLight.castShadow = true;
-    dirLight.shadow.mapSize.set(4096, 4096);
+    dirLight.shadow.mapSize.set(2048, 2048);
     dirLight.shadow.camera.near = 1;
     dirLight.shadow.camera.far = 800;
     dirLight.shadow.camera.left = dirLight.shadow.camera.bottom = -300;
@@ -151,6 +169,10 @@ export class FurnitureEngine {
     this.resizeObserver?.disconnect();
     this.clearMovel();
     this.clearEnvironment();
+    if (this.floorBase) disposeObject(this.floorBase);
+    if (this.gridBase) disposeObject(this.gridBase);
+    this.floorBase = null;
+    this.gridBase = null;
     this.controls?.dispose();
     this.renderer?.dispose();
   }
@@ -184,22 +206,17 @@ export class FurnitureEngine {
   private clearMovel() {
     if (this.movelGroup) {
       this.scene.remove(this.movelGroup);
-      this.movelGroup.traverse((obj) => {
-        if (obj instanceof THREE.Mesh) obj.geometry.dispose();
-      });
+      disposeObject(this.movelGroup);
       this.movelGroup = null;
     }
     this.animPortas = [];
     this.portasAbertas = false;
-    this.wireframe = false;
   }
 
   private clearEnvironment() {
     if (this.envGroup) {
       this.scene.remove(this.envGroup);
-      this.envGroup.traverse((obj) => {
-        if (obj instanceof THREE.Mesh) obj.geometry.dispose();
-      });
+      disposeObject(this.envGroup);
       this.envGroup = null;
     }
   }
@@ -308,8 +325,12 @@ export class FurnitureEngine {
     group.add(makeMesh(new THREE.BoxGeometry(190, 2, 130), new THREE.MeshPhongMaterial({ color: palette.decorClaro }), x, 1, z + 90));
   }
 
-  /** Reconstrói o móvel a partir da configuração atual e recentra a câmera. */
-  build(config: FurnitureConfig) {
+  /**
+   * Reconstrói o móvel a partir da configuração atual. Por padrão recentra a câmera; com
+   * `manterCamera` (atualização automática ao mexer nas opções) só ajusta o ponto de foco,
+   * para não "pular" a visão a cada alteração.
+   */
+  build(config: FurnitureConfig, { manterCamera = false }: { manterCamera?: boolean } = {}) {
     this.clearMovel();
     this.movelGroup = new THREE.Group();
     this.scene.add(this.movelGroup);
@@ -323,8 +344,15 @@ export class FurnitureEngine {
     }
 
     this.movelGroup.position.y = H / 2;
+    this.applyWireframe();
     this.buildEnvironment(resolveRoom(config), L, H, P);
-    this.resetCamera(config);
+
+    if (manterCamera) {
+      this.controls.target.set(0, H / 2, 0);
+      this.controls.update();
+    } else {
+      this.resetCamera(config);
+    }
   }
 
   resetCamera(config: FurnitureConfig) {
@@ -337,6 +365,12 @@ export class FurnitureEngine {
 
   toggleWireframe(): boolean {
     this.wireframe = !this.wireframe;
+    this.applyWireframe();
+    return this.wireframe;
+  }
+
+  /** Aplica o estado atual de wireframe ao móvel (mantido entre reconstruções). */
+  private applyWireframe() {
     this.movelGroup?.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
         const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
@@ -345,7 +379,6 @@ export class FurnitureEngine {
         });
       }
     });
-    return this.wireframe;
   }
 
   toggleDoors(): boolean {
@@ -377,7 +410,7 @@ export class FurnitureEngine {
     const barraY = (H / 2 - E) * 0.35;
     for (let i = 0; i < nPor; i++) {
       const cx = -L / 2 + E + secW * i + secW / 2;
-      const barra = makeMesh(new THREE.CylinderGeometry(1, 1, secW - 2, 16), barMat, cx, barraY, 0);
+      const barra = makeMesh(new THREE.CylinderGeometry(1, 1, lado(secW - 2), 16), barMat, cx, barraY, 0);
       barra.rotation.z = Math.PI / 2;
       group.add(barra);
     }
@@ -387,7 +420,7 @@ export class FurnitureEngine {
       const gavMat = boxMat(darker(cor, 0.85));
       for (let i = 0; i < nGav; i++) {
         const gy = -(H / 2 - E) + i * (gavH + 1) + gavH / 2;
-        group.add(makeMesh(new THREE.BoxGeometry(L - E * 2 - 1, gavH - 1, P - E - 2), gavMat, 0, gy, 0));
+        group.add(makeMesh(new THREE.BoxGeometry(L - E * 2 - 1, lado(gavH - 1), P - E - 2), gavMat, 0, gy, 0));
         group.add(makeMesh(new THREE.BoxGeometry(30, 2.5, 2), knobMat(), 0, gy, P / 2 - 2));
       }
     }
@@ -474,7 +507,7 @@ export class FurnitureEngine {
       group.add(pivot);
 
       const portaMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(portaW - 0.8, portaH, portaD),
+        new THREE.BoxGeometry(lado(portaW - 0.8), portaH, portaD),
         (mat as THREE.MeshPhongMaterial).clone(),
       );
       portaMesh.position.set(meshOffX, 0, 0);
@@ -482,7 +515,7 @@ export class FurnitureEngine {
       pivot.add(portaMesh);
 
       const rebaixo = new THREE.Mesh(
-        new THREE.BoxGeometry(portaW - 8, portaH - 10, 0.5),
+        new THREE.BoxGeometry(lado(portaW - 8), lado(portaH - 10), 0.5),
         new THREE.MeshPhongMaterial({ color: darker(cor, 0.92) }),
       );
       rebaixo.position.set(meshOffX, 0, portaD / 2 + 0.3);
@@ -526,13 +559,13 @@ export class FurnitureEngine {
       group.add(portaGrp);
 
       const portaMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(portaW - 1, portaH, portaD),
+        new THREE.BoxGeometry(lado(portaW - 1), portaH, portaD),
         (mat as THREE.MeshPhongMaterial).clone(),
       );
       portaGrp.add(portaMesh);
 
       const rebaixo = new THREE.Mesh(
-        new THREE.BoxGeometry(portaW - 9, portaH - 10, 0.5),
+        new THREE.BoxGeometry(lado(portaW - 9), lado(portaH - 10), 0.5),
         new THREE.MeshPhongMaterial({ color: darker(cor, 0.92) }),
       );
       rebaixo.position.z = portaD / 2 + 0.3;

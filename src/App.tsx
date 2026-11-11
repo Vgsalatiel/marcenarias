@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { ScrollManager } from './components/layout/ScrollManager';
 import { Home } from './pages/Home';
 
 const Configurador = lazy(() => import('./pages/Configurador').then((m) => ({ default: m.Configurador })));
@@ -7,6 +8,7 @@ const Configurador = lazy(() => import('./pages/Configurador').then((m) => ({ de
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollManager />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route
@@ -17,6 +19,8 @@ export default function App() {
             </Suspense>
           }
         />
+        {/* Qualquer rota desconhecida volta para a Home */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );

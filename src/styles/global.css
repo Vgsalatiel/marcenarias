@@ -597,10 +597,9 @@ h1, h2, h3 {
   transition: opacity var(--transition), transform var(--transition);
 }
 
+/* display:none (e não só opacity) para o item sair da grade e não deixar buraco no layout */
 .portfolio-item.oculto {
-  opacity: 0 !important;
-  pointer-events: none;
-  transform: scale(.95) !important;
+  display: none;
 }
 
 .portfolio-img {
@@ -734,10 +733,17 @@ h1, h2, h3 {
 
 .dot {
   width: 10px; height: 10px;
+  padding: 0;
+  border: none;
   border-radius: 50%;
   background: rgba(255,255,255,.3);
   cursor: pointer;
   transition: all var(--transition);
+}
+
+.dot:focus-visible {
+  outline: 2px solid var(--wood-light);
+  outline-offset: 3px;
 }
 
 .dot.ativo {
