@@ -4,14 +4,14 @@
 
 /* Página com fundo escuro */
 .page-3d {
-  background: #1a1208;
+  background: #1B1A17;
   min-height: 100vh;
 }
 
 /* ── Hero compacto ── */
 .hero-compact {
-  background: linear-gradient(135deg, #2c1a10 0%, #5a3420 100%);
-  padding: 110px 24px 48px;
+  background: linear-gradient(135deg, #1B1A17 0%, #34302A 100%);
+  padding: 56px 24px 48px;
   text-align: center;
 }
 
@@ -42,13 +42,13 @@
 
 /* ── Painel de configuração ── */
 .config-painel {
-  background: #221506;
-  border-right: 1px solid rgba(192,133,82,.15);
+  background: #211F1B;
+  border-right: 1px solid rgba(224,164,122,.15);
   padding: 32px 24px;
   overflow-y: auto;
-  max-height: calc(100vh - 74px);
+  max-height: calc(100vh - var(--nav-h));
   position: sticky;
-  top: 74px;
+  top: var(--nav-h);
   display: flex;
   flex-direction: column;
   gap: 28px;
@@ -56,7 +56,7 @@
 
 .config-step {
   background: rgba(255,255,255,.04);
-  border: 1px solid rgba(192,133,82,.12);
+  border: 1px solid rgba(224,164,122,.12);
   border-radius: 14px;
   padding: 24px 20px;
   transition: all .3s ease;
@@ -103,7 +103,7 @@
   gap: 8px;
   padding: 18px 8px;
   background: rgba(255,255,255,.05);
-  border: 2px solid rgba(192,133,82,.2);
+  border: 2px solid rgba(224,164,122,.2);
   border-radius: 12px;
   color: rgba(255,255,255,.7);
   font-size: .8rem;
@@ -120,14 +120,14 @@
 
 .tipo-btn:hover,
 .tipo-btn.ativo {
-  background: rgba(192,133,82,.15);
+  background: rgba(224,164,122,.15);
   border-color: var(--wood-light);
   color: #fff;
   transform: translateY(-2px);
 }
 
 .tipo-btn.ativo {
-  box-shadow: 0 4px 16px rgba(192,133,82,.25);
+  box-shadow: 0 4px 16px rgba(224,164,122,.25);
 }
 
 /* ── Opções específicas ── */
@@ -152,7 +152,7 @@
 .opcao-field select,
 .opcao-field input[type="number"] {
   background: rgba(255,255,255,.07);
-  border: 1px solid rgba(192,133,82,.25);
+  border: 1px solid rgba(224,164,122,.25);
   border-radius: 8px;
   color: #fff;
   font-family: var(--font-body);
@@ -174,7 +174,7 @@
 }
 
 .opcao-field select option {
-  background: #2c1a10;
+  background: #1B1A17;
   color: #fff;
 }
 
@@ -261,7 +261,7 @@
 .dim-input-wrap input[type="number"] {
   width: 100%;
   background: rgba(255,255,255,.07);
-  border: 1px solid rgba(192,133,82,.25);
+  border: 1px solid rgba(224,164,122,.25);
   border-radius: 8px;
   color: #fff;
   font-family: var(--font-body);
@@ -299,7 +299,7 @@
   height: 18px;
   border-radius: 50%;
   background: var(--wood-light);
-  box-shadow: 0 2px 8px rgba(192,133,82,.4);
+  box-shadow: 0 2px 8px rgba(224,164,122,.4);
   cursor: pointer;
 }
 
@@ -325,7 +325,7 @@
   gap: 8px;
   padding: 10px 12px;
   background: rgba(255,255,255,.05);
-  border: 1px solid rgba(192,133,82,.15);
+  border: 1px solid rgba(224,164,122,.15);
   border-radius: 8px;
   color: rgba(255,255,255,.7);
   font-size: .82rem;
@@ -338,7 +338,7 @@
 .mat-btn:hover,
 .mat-btn.ativo {
   border-color: var(--wood-light);
-  background: rgba(192,133,82,.12);
+  background: rgba(224,164,122,.12);
   color: #fff;
 }
 
@@ -364,7 +364,7 @@
   gap: 8px;
   padding: 10px 12px;
   background: rgba(255,255,255,.05);
-  border: 1px solid rgba(192,133,82,.15);
+  border: 1px solid rgba(224,164,122,.15);
   border-radius: 8px;
   color: rgba(255,255,255,.7);
   font-size: .78rem;
@@ -377,7 +377,7 @@
 .paleta-btn:hover,
 .paleta-btn.ativo {
   border-color: var(--wood-light);
-  background: rgba(192,133,82,.12);
+  background: rgba(224,164,122,.12);
   color: #fff;
 }
 
@@ -411,21 +411,21 @@
   justify-content: center;
   gap: 10px;
   transition: transform .25s, box-shadow .25s;
-  box-shadow: 0 6px 20px rgba(192,133,82,.3);
+  box-shadow: 0 6px 20px rgba(224,164,122,.3);
   letter-spacing: .03em;
 }
 
 .btn-gerar:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 32px rgba(192,133,82,.5);
+  box-shadow: 0 10px 32px rgba(224,164,122,.5);
 }
 
 .btn-gerar.oculto { display: none; }
 
 /* ── Resumo ── */
 .resumo-card {
-  background: rgba(192,133,82,.08);
-  border: 1px solid rgba(192,133,82,.25);
+  background: rgba(224,164,122,.08);
+  border: 1px solid rgba(224,164,122,.25);
   border-radius: 14px;
   padding: 20px;
 }
@@ -466,9 +466,9 @@
 /* ── Viewer ── */
 .viewer-painel {
   position: sticky;
-  top: 74px;
-  height: calc(100vh - 74px);
-  background: radial-gradient(ellipse at center, #1e1207 0%, #0d0905 100%);
+  top: var(--nav-h);
+  height: calc(100vh - var(--nav-h));
+  background: radial-gradient(ellipse at center, #26231F 0%, #121110 100%);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -480,14 +480,14 @@
   gap: 8px;
   padding: 12px 20px;
   background: rgba(0,0,0,.3);
-  border-bottom: 1px solid rgba(192,133,82,.1);
+  border-bottom: 1px solid rgba(224,164,122,.1);
 }
 
 .tool-btn {
   width: 36px;
   height: 36px;
   background: rgba(255,255,255,.07);
-  border: 1px solid rgba(192,133,82,.2);
+  border: 1px solid rgba(224,164,122,.2);
   border-radius: 8px;
   color: rgba(255,255,255,.7);
   font-size: .9rem;
@@ -499,13 +499,13 @@
 }
 
 .tool-btn:hover {
-  background: rgba(192,133,82,.2);
+  background: rgba(224,164,122,.2);
   color: #fff;
   border-color: var(--wood-light);
 }
 
 .tool-btn.ativo {
-  background: rgba(192,133,82,.25);
+  background: rgba(224,164,122,.25);
   color: #fff;
   border-color: var(--wood-light);
 }
@@ -545,7 +545,7 @@
 .placeholder-icon {
   width: 100px;
   height: 100px;
-  border: 2px dashed rgba(192,133,82,.3);
+  border: 2px dashed rgba(224,164,122,.3);
   border-radius: 20px;
   display: flex;
   align-items: center;
@@ -555,7 +555,7 @@
 
 .placeholder-icon i {
   font-size: 3rem;
-  color: rgba(192,133,82,.4);
+  color: rgba(224,164,122,.4);
 }
 
 @keyframes float {
@@ -577,7 +577,7 @@
   transform: translateX(-50%);
   background: rgba(0,0,0,.55);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(192,133,82,.2);
+  border: 1px solid rgba(224,164,122,.2);
   border-radius: 50px;
   padding: 8px 20px;
   display: flex;
@@ -602,7 +602,7 @@
     position: static;
     max-height: none;
     border-right: none;
-    border-bottom: 1px solid rgba(192,133,82,.15);
+    border-bottom: 1px solid rgba(224,164,122,.15);
   }
 
   .viewer-painel {
@@ -630,3 +630,9 @@
 
   .tool-hint { display: none; }
 }
+
+/* ── Ajustes da paleta nova (classes globais usadas sobre o fundo escuro) ── */
+.hero-compact .section-tag { color: var(--wood-light); letter-spacing: .14em; text-transform: uppercase; font-size: .8125rem; }
+.hero-compact-content h1 { font-weight: 700; }
+.resumo-card .btn-primary { background: var(--wood-light); border-color: var(--wood-light); color: #1B1A17; }
+.resumo-card .btn-primary:hover { background: #EBB892; border-color: #EBB892; }

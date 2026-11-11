@@ -1,4 +1,4 @@
-# Jeferson Marcenaria
+# Marcenaria Artesanal
 
 Landing page para uma marcenaria artesanal, com um configurador 3D interativo de móveis planejados. Projeto criado originalmente em HTML/CSS/JS puro e migrado para **React + TypeScript** como peça de portfólio.
 
@@ -8,7 +8,7 @@ Landing page para uma marcenaria artesanal, com um configurador 3D interativo de
 
 O site tem duas páginas:
 
-- **Home (`/`)** — landing page institucional: hero, números da empresa, sobre, serviços, portfólio com filtro por categoria, depoimentos em slider e formulário de contato.
+- **Home (`/`)** — landing page institucional: hero com prévia do configurador, números da empresa, serviços, "como funciona", portfólio em mosaico com filtro por categoria, depoimentos, chamada para o configurador e formulário de contato.
 - **Configurador 3D (`/3d`)** — ferramenta interativa onde o visitante escolhe um tipo de móvel (guarda-roupa, armário ou estante), ajusta dimensões e material, e visualiza o resultado em uma cena 3D renderizada com [Three.js](https://threejs.org/), com controles de câmera, wireframe e animação de abertura de portas.
 
 ## Tecnologias
@@ -17,15 +17,15 @@ O site tem duas páginas:
 - [Vite 6](https://vitejs.dev/) — build tool e dev server
 - [React Router 7](https://reactrouter.com/) — roteamento entre Home e Configurador
 - [Three.js](https://threejs.org/) — renderização 3D do configurador
-- CSS puro (sem framework de UI), organizado em `global.css` e `configurator.css`
+- CSS puro (sem framework de UI), organizado em `global.css` (tokens de cor/tipografia no `:root`) e `configurator.css`
+- Tipografia: Space Grotesk (títulos) + Inter (texto)
 
 ## Funcionalidades
 
-- Navbar com efeito de scroll e menu mobile
+- Barra de contato + navbar fixa no topo, com menu mobile
 - Contador animado nas estatísticas (dispara ao entrar na viewport)
 - Animações de entrada ao rolar a página (`IntersectionObserver`)
 - Filtro de portfólio por categoria (móveis / cozinhas / externos)
-- Slider de depoimentos com autoplay e navegação por dots
 - Formulário de contato com validação e feedback de envio
 - Configurador 3D:
   - Construção procedural do móvel (paredes, divisórias, gavetas, portas, prateleiras) de acordo com o tipo e as opções escolhidas
@@ -40,10 +40,10 @@ O site tem duas páginas:
 ```
 src/
 ├── components/
-│   ├── layout/       # Navbar, Footer, WhatsappFloat — usados nas duas páginas
-│   └── home/         # Seções da landing page (Hero, Stats, Sobre, Servicos, Portfolio, Depoimentos, Contato)
-├── data/              # Conteúdo estático tipado (serviços, portfólio, depoimentos, helper do Pexels)
-├── hooks/             # Lógica reutilizável (scroll, contador, reveal on scroll, slider, smooth scroll)
+│   ├── layout/       # TopBar, Navbar, Footer, WhatsappFloat, ScrollManager — usados nas duas páginas
+│   └── home/         # Seções da landing page (Hero, Stats, Servicos, ComoFunciona, Portfolio, Depoimentos, ChamadaConfigurador, Contato)
+├── data/              # Conteúdo estático tipado (serviços, etapas, portfólio, depoimentos, redes sociais, helper do Pexels)
+├── hooks/             # Lógica reutilizável (scroll, contador, reveal on scroll, smooth scroll)
 ├── pages/             # Home e Configurador — compõem os componentes acima em cada rota
 ├── three/             # furnitureEngine.ts — encapsula toda a cena Three.js (câmera, luzes, construção do móvel)
 ├── types/             # Tipos e constantes do configurador (FurnitureConfig, materiais, limites de dimensão)
@@ -81,6 +81,7 @@ diretamente (ou dar F5 nele) retorna 404. Exemplos:
 
 ## Configurações de conteúdo
 
+- **Nome da marca:** `src/data/marca.ts` (navbar e rodapé) e `index.html` (título e meta tags)
 - **WhatsApp:** `src/data/whatsapp.ts`
 - **Redes sociais:** `src/data/social.ts` — os ícones do rodapé só aparecem quando a URL é preenchida.
 - **Formulário de contato:** ainda **não envia** a mensagem (o envio é simulado em `src/components/home/Contato.tsx`). Falta definir o e-mail/serviço de destino.
@@ -94,9 +95,8 @@ diretamente (ou dar F5 nele) retorna 404. Exemplos:
 
 ## Imagens
 
-As fotos usadas na seção "Sobre" e no portfólio são do [Pexels](https://www.pexels.com/), sob a [Pexels License](https://www.pexels.com/license/) (uso livre, sem necessidade de atribuição). Os créditos originais:
+As fotos usadas no portfólio são do [Pexels](https://www.pexels.com/), sob a [Pexels License](https://www.pexels.com/license/) (uso livre, sem necessidade de atribuição). Os créditos originais:
 
-- Oficina de marcenaria — foto de GOWTHAM AGM
 - Cozinha planejada — Pexels
 - Armário/wardrobe — Pexels
 - Deck externo — Pexels

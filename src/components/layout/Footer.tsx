@@ -1,15 +1,14 @@
+import { Link } from 'react-router-dom';
+import { NOME_MARCA } from '../../data/marca';
 import { SOCIAL_LINKS } from '../../data/social';
 import { whatsappLink } from '../../data/whatsapp';
 
 export function Footer() {
   return (
     <footer className="footer">
-      <div className="footer-container">
+      <div className="container footer-inner">
         <div className="footer-brand">
-          <div className="nav-logo">
-            <i className="fas fa-tree" />
-            <span>Jeferson Marcenaria</span>
-          </div>
+          <span className="nav-logo-text">{NOME_MARCA}</span>
           <p>Transformando madeira em arte e funcionalidade há mais de 15 anos.</p>
           <div className="social-links">
             {SOCIAL_LINKS.filter((s) => s.url).map((s) => (
@@ -23,30 +22,14 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="footer-links">
-          <h4>Links Rápidos</h4>
-          <ul>
-            <li><a href="#inicio">Início</a></li>
-            <li><a href="#sobre">Sobre</a></li>
-            <li><a href="#servicos">Serviços</a></li>
-            <li><a href="#portfolio">Portfólio</a></li>
-            <li><a href="#contato">Contato</a></li>
-          </ul>
-        </div>
+        <nav aria-label="Rodapé" className="footer-nav">
+          <Link to="/#servicos">Serviços</Link>
+          <Link to="/#portfolio">Projetos</Link>
+          <Link to="/3d">Configurador 3D</Link>
+          <Link to="/#contato">Contato</Link>
+        </nav>
 
-        <div className="footer-links">
-          <h4>Serviços</h4>
-          <ul>
-            <li><a href="#servicos">Móveis Planejados</a></li>
-            <li><a href="#servicos">Portas e Janelas</a></li>
-            <li><a href="#servicos">Restauração</a></li>
-            <li><a href="#servicos">Deck e Pergolado</a></li>
-          </ul>
-        </div>
-      </div>
-
-      <div className="footer-bottom">
-        <p>&copy; 2026 Jeferson Marcenaria. Todos os direitos reservados.</p>
+        <p className="footer-bottom">&copy; 2026 {NOME_MARCA}. Todos os direitos reservados.</p>
       </div>
     </footer>
   );

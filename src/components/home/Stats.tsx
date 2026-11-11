@@ -2,33 +2,36 @@ import { useAnimatedCounter } from '../../hooks/useAnimatedCounter';
 
 interface StatDef {
   target: number;
-  suffix: string;
   label: string;
+  format: (value: number) => string;
 }
 
 const STATS: StatDef[] = [
-  { target: 350, suffix: '+', label: 'Projetos Entregues' },
-  { target: 15, suffix: '+', label: 'Anos de Experiência' },
-  { target: 98, suffix: '%', label: 'Clientes Satisfeitos' },
-  { target: 5, suffix: '★', label: 'Avaliação Média' },
+  { target: 350, label: 'projetos entregues', format: (v) => `${v}+` },
+  { target: 15, label: 'anos de experiência', format: (v) => `${v}+` },
+  { target: 98, label: 'clientes satisfeitos', format: (v) => `${v}%` },
+  { target: 5, label: 'avaliação média', format: (v) => `${v},0 ★` },
 ];
 
-function StatItem({ target, suffix, label }: StatDef) {
+function StatItem({ target, label, format }: StatDef) {
   const { ref, value } = useAnimatedCounter(target);
 
   return (
-    <div className="stat-item">
-      <span className="stat-number" ref={ref}>{value}</span>
-      <span className="stat-plus">{suffix}</span>
-      <p>{label}</p>
+    <div>
+      <p className="stat-number">
+        <span ref={ref} aria-hidden="true">{format(value)}</span>
+        {/* Leitores de tela leem o valor final, não a contagem animada */}
+        <span className="sr-only">{format(target)}</span>
+      </p>
+      <p className="stat-label">{label}</p>
     </div>
   );
 }
 
 export function Stats() {
   return (
-    <section className="stats">
-      <div className="stats-container">
+    <section className="stats" aria-label="Números">
+      <div className="container stats-grid">
         {STATS.map((stat) => (
           <StatItem key={stat.label} {...stat} />
         ))}

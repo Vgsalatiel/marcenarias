@@ -62,99 +62,95 @@ export function Contato() {
     }, 1200);
   };
 
-  const borderStyle = (field: keyof FormState) =>
-    invalidFields.has(field) ? { borderColor: '#c62828' } : undefined;
+  const invalido = (field: keyof FormState) => (invalidFields.has(field) ? 'invalido' : undefined);
 
   return (
-    <section className="contato" id="contato">
-      <div className="container">
+    <section className="section" id="contato">
+      <div className="container contato-inner">
         <div className="contato-info">
           <p className="section-tag">Fale conosco</p>
-          <h2>Solicite um Orçamento</h2>
-          <p>Entre em contato e conte-nos sobre o seu projeto. Respondemos em até 24 horas.</p>
+          <h2 className="section-title">Solicite um orçamento</h2>
+          <p>Conte sobre o seu projeto. Respondemos em até 24 horas.</p>
           <ul className="contato-lista">
             <li>
-              <div className="contato-icon"><i className="fab fa-whatsapp" /></div>
-              <div>
-                <strong>WhatsApp</strong>
-                <a href={whatsappLink()} target="_blank" rel="noreferrer">(11) 91694-4105</a>
-              </div>
+              <i className="fab fa-whatsapp" aria-hidden="true" />
+              <strong>WhatsApp</strong>
+              <a href={whatsappLink()} target="_blank" rel="noreferrer">(11) 91694-4105</a>
             </li>
             <li>
-              <div className="contato-icon"><i className="fas fa-envelope" /></div>
-              <div>
-                <strong>E-mail</strong>
-                <a href="mailto:contato@jefersonmarcenaria.com.br">contato@jefersonmarcenaria.com.br</a>
-              </div>
+              <i className="fas fa-map-marker-alt" aria-hidden="true" />
+              <strong>Local</strong>
+              <span>São Paulo – SP</span>
             </li>
             <li>
-              <div className="contato-icon"><i className="fas fa-map-marker-alt" /></div>
-              <div>
-                <strong>Localização</strong>
-                <span>São Paulo – SP</span>
-              </div>
-            </li>
-            <li>
-              <div className="contato-icon"><i className="fas fa-clock" /></div>
-              <div>
-                <strong>Horário</strong>
-                <span>Seg–Sex: 8h–18h | Sáb: 8h–12h</span>
-              </div>
+              <i className="fas fa-clock" aria-hidden="true" />
+              <strong>Horário</strong>
+              <span>Seg–Sex 8h–18h · Sáb 8h–12h</span>
             </li>
           </ul>
         </div>
 
         <form className="contato-form" onSubmit={handleSubmit} noValidate>
-          <div className="form-group">
-            <input
-              type="text"
-              placeholder="Seu nome completo"
-              value={form.nome}
-              onChange={(e) => setField('nome')(e.target.value)}
-              style={borderStyle('nome')}
-              required
-            />
+          <div className="form-linha">
+            <label className="form-group">
+              Nome
+              <input
+                type="text"
+                placeholder="Seu nome completo"
+                value={form.nome}
+                onChange={(e) => setField('nome')(e.target.value)}
+                className={invalido('nome')}
+                aria-invalid={invalidFields.has('nome')}
+                required
+              />
+            </label>
+            <label className="form-group">
+              Telefone
+              <input
+                type="tel"
+                placeholder="(11) 99999-9999"
+                value={form.telefone}
+                onChange={(e) => setField('telefone')(e.target.value)}
+              />
+            </label>
           </div>
-          <div className="form-group">
-            <input
-              type="tel"
-              placeholder="(11) 99999-9999"
-              value={form.telefone}
-              onChange={(e) => setField('telefone')(e.target.value)}
-            />
-          </div>
-          <div className="form-group">
+          <label className="form-group">
+            E-mail
             <input
               type="email"
               placeholder="seu@email.com"
               value={form.email}
               onChange={(e) => setField('email')(e.target.value)}
-              style={borderStyle('email')}
+              className={invalido('email')}
+              aria-invalid={invalidFields.has('email')}
               required
             />
-          </div>
-          <div className="form-group">
+          </label>
+          <label className="form-group">
+            Serviço
             <select value={form.servico} onChange={(e) => setField('servico')(e.target.value)}>
               <option value="" disabled>Selecione um serviço</option>
               {SERVICOS_OPCOES.map((s) => (
                 <option key={s} value={s}>{s}</option>
               ))}
             </select>
-          </div>
-          <div className="form-group">
+          </label>
+          <label className="form-group">
+            Mensagem
             <textarea
               rows={4}
               placeholder="Descreva seu projeto..."
               value={form.mensagem}
               onChange={(e) => setField('mensagem')(e.target.value)}
-              style={borderStyle('mensagem')}
+              className={invalido('mensagem')}
+              aria-invalid={invalidFields.has('mensagem')}
               required
             />
-          </div>
-          <button type="submit" className="btn-primary btn-full" disabled={submitting}>
-            <i className="fas fa-paper-plane" /> {submitting ? 'Enviando...' : 'Enviar Mensagem'}
+          </label>
+          <button type="submit" className="btn btn-primary btn-full" disabled={submitting}>
+            <i className="fas fa-paper-plane" aria-hidden="true" /> {submitting ? 'Enviando...' : 'Enviar mensagem'}
           </button>
-          <p className={`form-success ${success ? 'visivel' : ''}`}>
+          <p className={`form-success ${success ? 'visivel' : ''}`} role="status">
             Mensagem enviada com sucesso! Em breve entraremos em contato.
           </p>
         </form>

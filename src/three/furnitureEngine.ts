@@ -103,10 +103,10 @@ export class FurnitureEngine {
     this.canvas = canvas;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x0d0905);
+    this.scene.background = new THREE.Color(0x121110);
     // Alcance generoso o bastante para cobrir todo o zoom (maxDistance) sem escurecer a cena antes
     // de gerar um móvel; depois de "Gerar", buildEnvironment() recalcula isso para caber no ambiente.
-    this.scene.fog = new THREE.Fog(0x0d0905, 650, 950);
+    this.scene.fog = new THREE.Fog(0x121110, 650, 950);
 
     const w = canvas.clientWidth || canvas.offsetWidth || 1;
     const h = canvas.clientHeight || canvas.offsetHeight || 1;
@@ -146,13 +146,13 @@ export class FurnitureEngine {
 
     this.floorBase = new THREE.Mesh(
       new THREE.PlaneGeometry(2000, 2000),
-      new THREE.MeshLambertMaterial({ color: 0x111008 }),
+      new THREE.MeshLambertMaterial({ color: 0x161513 }),
     );
     this.floorBase.rotation.x = -Math.PI / 2;
     this.floorBase.receiveShadow = true;
     this.scene.add(this.floorBase);
 
-    this.gridBase = new THREE.GridHelper(600, 30, 0x2a1a08, 0x1a1007);
+    this.gridBase = new THREE.GridHelper(600, 30, 0x2b2824, 0x1f1d1a);
     this.gridBase.position.y = 0.1;
     this.scene.add(this.gridBase);
 
@@ -257,7 +257,7 @@ export class FurnitureEngine {
     }, 0);
     const fogFar = this.controls.maxDistance + maxCornerDist + 40;
     const fogNear = Math.max(150, fogFar - 300);
-    this.scene.fog = new THREE.Fog(0x0d0905, fogNear, fogFar);
+    this.scene.fog = new THREE.Fog(0x121110, fogNear, fogFar);
 
     const floorMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(roomWidth, roomDepth),

@@ -1,6 +1,6 @@
 /* =====================================================
    3D.JS — Configurador 3D com Three.js
-   Jeferson Marcenaria
+   Marcenaria Artesanal
 ===================================================== */
 
 // ── Estado da aplicação

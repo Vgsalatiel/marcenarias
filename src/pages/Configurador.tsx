@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Navbar } from '../components/layout/Navbar';
+import { TopBar } from '../components/layout/TopBar';
 import { WhatsappFloat } from '../components/layout/WhatsappFloat';
 import { whatsappLink } from '../data/whatsapp';
 import { FurnitureEngine } from '../three/furnitureEngine';
@@ -34,7 +35,7 @@ const MATERIAL_TIPO_ICON: Record<MaterialTipo, string> = {
 
 function sliderFill(value: number, min: number, max: number) {
   const pct = ((value - min) / (max - min)) * 100;
-  return { background: `linear-gradient(to right, #c08552 ${pct}%, rgba(255,255,255,.15) ${pct}%)` };
+  return { background: `linear-gradient(to right, #E0A47A ${pct}%, rgba(255,255,255,.15) ${pct}%)` };
 }
 
 /** Swatches muito claros precisam de uma borda sutil pra não se perderem no fundo escuro do painel. */
@@ -126,6 +127,7 @@ export function Configurador() {
 
   return (
     <div className="page-3d">
+      <TopBar />
       <Navbar variant="configurador" />
 
       <div className="hero-compact">
@@ -321,8 +323,8 @@ export function Configurador() {
               href={whatsappLink(buildOrcamentoMessage(resumo))}
               target="_blank"
               rel="noreferrer"
-              className="btn-primary btn-full"
-              style={{ textAlign: 'center', display: 'block', marginTop: 16 }}
+              className="btn btn-primary btn-full"
+              style={{ marginTop: 16 }}
             >
               <i className="fab fa-whatsapp" /> Solicitar Orçamento
             </a>

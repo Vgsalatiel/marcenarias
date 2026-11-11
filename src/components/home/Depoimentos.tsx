@@ -1,46 +1,27 @@
 import { depoimentos } from '../../data/depoimentos';
-import { useTestimonialSlider } from '../../hooks/useTestimonialSlider';
 
 export function Depoimentos() {
-  const { current, goTo } = useTestimonialSlider(depoimentos.length);
-
   return (
-    <section className="depoimentos">
+    <section className="section section-alt" id="depoimentos">
       <div className="container">
-        <div className="section-header">
+        <div className="section-head">
           <p className="section-tag">Clientes</p>
           <h2>O que dizem sobre nós</h2>
         </div>
 
-        <div className="depoimentos-slider">
-          {depoimentos.map((d, i) => (
-            <div key={d.autor} className={`depoimento-card ${i === current ? 'ativo' : ''}`}>
-              <div className="stars">
-                <i className="fas fa-star" /><i className="fas fa-star" /><i className="fas fa-star" />
-                <i className="fas fa-star" /><i className="fas fa-star" />
-              </div>
-              <p>&quot;{d.texto}&quot;</p>
-              <div className="depoimento-autor">
-                <div className="autor-avatar">{d.avatar}</div>
-                <div>
+        <div className="depoimentos-grid">
+          {depoimentos.map((d) => (
+            <figure key={d.autor} className="depoimento-card">
+              <span className="stars" role="img" aria-label="5 de 5 estrelas">★★★★★</span>
+              <blockquote>“{d.texto}”</blockquote>
+              <figcaption className="depoimento-autor">
+                <span className="autor-avatar" aria-hidden="true">{d.avatar}</span>
+                <span>
                   <strong>{d.autor}</strong>
-                  <span>{d.contexto}</span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="slider-dots">
-          {depoimentos.map((d, i) => (
-            <button
-              type="button"
-              key={d.autor}
-              className={`dot ${i === current ? 'ativo' : ''}`}
-              aria-label={`Ver depoimento de ${d.autor}`}
-              aria-current={i === current}
-              onClick={() => goTo(i)}
-            />
+                  <span>{d.contexto.replace('Cliente - ', '')}</span>
+                </span>
+              </figcaption>
+            </figure>
           ))}
         </div>
       </div>

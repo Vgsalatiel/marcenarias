@@ -1,56 +1,63 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { NOME_MARCA } from '../../data/marca';
 import { useScrollNavbar } from '../../hooks/useScrollNavbar';
 
 interface NavbarProps {
   variant: 'home' | 'configurador';
 }
 
-export function Navbar({ variant }: NavbarProps) {
-  const scrolled = useScrollNavbar();
-  const [open, setOpen] = useState(false);
+const LINKS = [
+  { to: '/#servicos', label: 'Serviços' },
+  { to: '/#como-funciona', label: 'Como funciona' },
+  { to: '/#portfolio', label: 'Projetos' },
+  { to: '/#depoimentos', label: 'Clientes' },
+];
 
+/**
+ * Os links usam `/#secao` nas duas páginas: o ScrollManager rola até a seção,
+ * tanto vindo do configurador quanto já estando na Home.
+ */
+export function Navbar({ variant }: NavbarProps) {
+  const scrolled = useScrollNavbar(10);
+  const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
-  const isConfigurador = variant === 'configurador';
 
   return (
-    <nav
-      id="navbar"
-      className={`navbar ${scrolled || isConfigurador ? 'scrolled' : ''}`}
-    >
+    <nav id="navbar" className={`navbar ${scrolled ? 'scrolled' : ''}`} aria-label="Principal">
       <div className="nav-container">
-        <div className="nav-logo">
-          <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'inherit' }}>
-            <i className="fas fa-tree" />
-            <span>Marcenaria</span>
-          </Link>
+        <Link to="/" className="nav-logo" onClick={close}>
+          <span className="nav-logo-mark" aria-hidden="true"><i className="fas fa-tree" /></span>
+          <span className="nav-logo-text">{NOME_MARCA}</span>
+        </Link>
+
+        <div id="menu-principal" className={`nav-menu ${open ? 'aberto' : ''}`}>
+          <ul className="nav-links">
+            {LINKS.map((l) => (
+              <li key={l.to}><Link to={l.to} onClick={close}>{l.label}</Link></li>
+            ))}
+          </ul>
+          <div className="nav-actions">
+            <Link
+              to="/3d"
+              className="btn btn-outline btn-sm"
+              aria-current={variant === 'configurador' ? 'page' : undefined}
+              onClick={close}
+            >
+              Configurador 3D
+            </Link>
+            <Link to="/#contato" className="btn btn-primary btn-sm" onClick={close}>Pedir orçamento</Link>
+          </div>
         </div>
 
-        <ul className={`nav-links ${open ? 'aberto' : ''}`}>
-          {isConfigurador ? (
-            <>
-              <li><Link to="/" onClick={close}>Início</Link></li>
-              <li><Link to="/#servicos" onClick={close}>Serviços</Link></li>
-              <li><Link to="/#portfolio" onClick={close}>Portfólio</Link></li>
-              <li><Link to="/#contato" className="btn-nav" onClick={close}>Orçamento</Link></li>
-            </>
-          ) : (
-            <>
-              <li><a href="#inicio" onClick={close}>Início</a></li>
-              <li><a href="#sobre" onClick={close}>Sobre</a></li>
-              <li><a href="#servicos" onClick={close}>Serviços</a></li>
-              <li><a href="#portfolio" onClick={close}>Portfólio</a></li>
-              <li>
-                <Link to="/3d" onClick={close}>
-                  <i className="fas fa-cube" style={{ fontSize: '.8rem' }} /> Visualizar 3D
-                </Link>
-              </li>
-              <li><a href="#contato" className="btn-nav" onClick={close}>Contato</a></li>
-            </>
-          )}
-        </ul>
-
-        <button className="hamburger" aria-label="Menu" onClick={() => setOpen((v) => !v)}>
+        <button
+          type="button"
+          className="hamburger"
+          aria-label={open ? 'Fechar menu' : 'Abrir menu'}
+          aria-expanded={open}
+          aria-controls="menu-principal"
+          onClick={() => setOpen((v) => !v)}
+        >
           <span /><span /><span />
         </button>
       </div>

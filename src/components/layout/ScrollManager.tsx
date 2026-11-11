@@ -7,7 +7,8 @@ import { useLocation } from 'react-router-dom';
  * - sem hash, volta ao topo, em vez de herdar a posição de scroll da página anterior.
  */
 export function ScrollManager() {
-  const { pathname, hash } = useLocation();
+  // `key` muda a cada navegação: clicar de novo no mesmo link (/#servicos) também rola.
+  const { pathname, hash, key } = useLocation();
 
   useEffect(() => {
     if (!hash) {
@@ -25,7 +26,7 @@ export function ScrollManager() {
       window.scrollTo({ top, behavior: 'smooth' });
     });
     return () => cancelAnimationFrame(id);
-  }, [pathname, hash]);
+  }, [pathname, hash, key]);
 
   return null;
 }
